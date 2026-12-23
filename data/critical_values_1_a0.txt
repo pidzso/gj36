@@ -1,0 +1,10 @@
+distinct planes in (p,q,a): 160; constant-triple roots: 90
+critical values in (lo,hi): 8 distinct (from 546484 triple roots, 508 parallel roots)
+  crit 1.000326800545
+  crit 1.000641483083
+  crit 1.001259370267
+  crit 1.002065130525
+  crit 1.004057079431
+  crit 1.007978045392
+  crit 1.008706583244
+  crit 1.010705305632

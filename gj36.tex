@@ -1,0 +1,663 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usetikzlibrary{shapes.misc}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\inte}{\operatorname{int}}
+\newcommand{\exte}{\operatorname{ext}}
+\newcommand{\sgn}{\operatorname{sign}}
+
+\tikzset{
+  c0/.style={blue!80!black,line width=0.5pt},
+  c1/.style={red!80!black,line width=0.5pt},
+  c2/.style={green!50!black,line width=0.5pt},
+  c3/.style={orange!90!black,line width=0.5pt},
+  c4/.style={violet,line width=0.5pt},
+  c5/.style={brown!75!black,line width=0.5pt},
+  wall/.style={black,line width=0.25pt}
+}
+
+\title{Venn diagrams of five and six squares}
+\author{Bal\'azs Pej\'o\\[2pt] {\small CrySyS Lab, Budapest University of Technology and Economics, Budapest, Hungary}\\ {\small\texttt{pejo@crysys.hu}}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A family of $n$ simple closed curves in the plane is a Venn diagram if each of the $2^n$ sets obtained by choosing the interior or the exterior of every curve is non-empty and connected; it is symmetric if all curves are equivalent under isometries of the diagram. We prove Gr\"unbaum's conjecture of 1992 that there is no symmetric Venn diagram of five squares, simple or not. More generally, five congruent $a\times1$ rectangles with $a\ge1$ form a symmetric Venn diagram if and only if $a>a_0=\sqrt{(25-2\sqrt5)/20}=1.0131\ldots$, a root of $80x^4-200x^2+121$; for each such $a$ the diagram is unique up to isometry, it is not simple, and it is the diagram drawn by Gr\"unbaum with rectangles of side ratio about $1.02$. Once the centre of rotation is fixed, every incidence between the edges is the sign of an affine function of the position and the aspect ratio, so the question is decided on the cells of an arrangement of $160$ planes, which we enumerate in exact arithmetic over $\Q(\sin72^\circ)$ with certified sign tests. Without symmetry, five congruent squares with rational vertices form a simple Venn diagram, and six squares with rational vertices form a Venn diagram that is not simple. In a Venn diagram of squares no four squares are pairwise parallel.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Venn diagram, symmetric Venn diagram, squares, rectangles, arrangement of planes, computer-assisted proof.
+
+\noindent\textbf{MSC 2020:} 52A10 (primary); 52C30, 05C10, 68U05 (secondary).
+
+\section{Introduction}\label{sec:intro}
+
+A family of $n$ simple closed curves in the plane is a \emph{Venn diagram} if, for each of the $2^n$ ways of choosing the inside or the outside of every curve, the set of points that lie on the chosen side of each curve is non-empty and connected. Three circles give the familiar picture, and four circles never do. Gr\"unbaum's articles \cite{Gr92a,Gr92b,Gr99} discuss many geometric questions about Venn diagrams, and the dynamic survey of Ruskey and Weston \cite{RW05} records what is known. A Venn diagram is \emph{simple} if no point lies on three of its curves. Following Gr\"unbaum \cite{Gr92a}, we do not require simplicity.
+
+A Venn diagram is \emph{symmetric} if all its curves are equivalent under the isometries of the plane that map the diagram onto itself; Gr\"unbaum \cite{Gr92b} attributes this definition to Henderson \cite{He63}. Symmetric Venn diagrams with $n$ curves can exist only when $n$ is prime \cite{Gr92b}, and they exist for every prime $n$ \cite{GKS04}. For $n=5$ Henderson gave non-simple symmetric Venn diagrams of quadrangles and of pentagons \cite{He63}, as described in \cite{Gr99}. The curves can also be ellipses \cite{Gr92a,Gr92b}, or equilateral triangles \cite{Gr84}, as quoted in \cite{Gr92b}, and \cite[Fig.~4]{Gr92b} shows five congruent rectangles that look like squares but have sides in ratio about $1.02$. Gr\"unbaum then states:
+
+\begin{quote}
+Conjecture 2. ``There is no symmetric Venn diagram with five squares.'' \cite{Gr92b}
+\end{quote}
+
+\noindent The survey \cite{RW05} records the conjecture without the word symmetric: in its table of Venn diagrams made of $k$-gons, the entry for five curves reads ``Conjectured to not be possible for squares by Gr\"unbaum [Gr92b]''. Gr\"unbaum's own Conjecture~2 is about symmetric diagrams. Five squares can form an \emph{independent family} in the sense of \cite{Gr99}, in which each of the $32$ sets is non-empty but not necessarily connected: Gr\"unbaum gave such a family in 1975 \cite{Gr75}, as quoted in \cite{CRW07}.
+
+This paper answers three questions. Is Conjecture~2 true? For which aspect ratios do five congruent rectangles form a symmetric Venn diagram, and which diagrams arise? Do five squares form a Venn diagram when no symmetry is required? Throughout, $\rho$ is the rotation by $72^\circ$ about the origin $O$, $s=\sin72^\circ$, and
+\[
+\gamma=\tfrac25\,s=\sqrt{\tfrac{5+\sqrt5}{50}}=0.38042\ldots,\qquad a_0=\sqrt{\frac{25-2\sqrt5}{20}}=1.0131106564\ldots .
+\]
+The number $a_0$ is the smallest positive root of $80x^4-200x^2+121$. For $a>0$ let $\cF(a)$ be the family of the five rectangles
+\[
+\rho^k\Bigl([-\gamma,\,a-\gamma]\times\bigl[-\tfrac1{\sqrt5},\,1-\tfrac1{\sqrt5}\bigr]\Bigr),\qquad k=0,1,2,3,4,
+\]
+and, by abuse of language, also the family of their boundaries.
+
+\begin{mainthm}\label{thm:A}
+There is no symmetric Venn diagram of five squares, simple or not.
+\end{mainthm}
+
+\begin{mainthm}\label{thm:B}
+Let $a\ge1$. Five congruent $a\times1$ rectangles form a symmetric Venn diagram if and only if $a>a_0$. For every $a>a_0$ the family $\cF(a)$ is a symmetric Venn diagram (Figure~\ref{fig:F}). It is not simple: ten points lie on three of the curves, they form two orbits of $\rho$, and at each of them three edges with three different directions cross.
+\end{mainthm}
+
+\begin{mainthm}\label{thm:C}
+Let $a>a_0$. Every symmetric Venn diagram of five congruent $a\times1$ rectangles is the image of $\cF(a)$ under an isometry of the plane.
+\end{mainthm}
+
+Since an $a\times1$ rectangle with $a<1$ is similar to a $(1/a)\times1$ rectangle, Theorems~\ref{thm:B} and~\ref{thm:C} cover all rectangles. Theorem~\ref{thm:A} is the case $a=1$ of Theorem~\ref{thm:B}; we state it separately because it is Gr\"unbaum's conjecture, and Section~\ref{sec:squares} gives a proof that treats squares alone. By Theorem~\ref{thm:C}, the figure \cite[Fig.~4]{Gr92b} shows $\cF(a)$ for some $a$ slightly above $a_0$ (Remark~\ref{rem:fig4}).
+
+Without symmetry the answer is different.
+
+\begin{mainthm}\label{thm:D}
+There is a simple Venn diagram of five congruent squares. There is a simple Venn diagram of five squares whose vertices have integer coordinates.
+\end{mainthm}
+
+Two squares are \emph{parallel} if their sides are parallel. For a closed square $H$ we write $\inte H$ for its interior and $\exte H=\R^2\setminus H$ for its exterior, both open.
+
+\begin{mainthm}\label{thm:E}
+Let $H_1,\dots,H_n$ be closed squares such that for every $S\subseteq\{1,\dots,n\}$ the set
+\[
+\bigcap_{i\in S}\inte H_i\ \cap\ \bigcap_{i\notin S}\exte H_i
+\]
+is non-empty. Then no four of the squares are pairwise parallel. In particular, the squares of a Venn diagram of five squares, simple or not, have at least two different orientations.
+\end{mainthm}
+
+Six squares can form a Venn diagram as well; the one we found is not simple.
+
+\begin{mainthm}\label{thm:F}
+There is a Venn diagram of six squares with rational vertices, no two of them parallel. Of its $58$ common points, $54$ lie on exactly two of the curves and four lie on exactly three.
+\end{mainthm}
+
+\paragraph{Relation to earlier work.} Theorem~\ref{thm:A} proves Conjecture~2 of \cite{Gr92b}. Theorem~\ref{thm:D} shows that a Venn diagram of five squares exists. So the conjecture holds in the symmetric form in which Gr\"unbaum stated it and fails in the wider form in which the survey \cite{RW05} records it. The squares of Theorem~\ref{thm:D} have five different orientations. To our knowledge, Conjecture~2 had not been settled, and the aspect ratios for which five congruent rectangles form a symmetric Venn diagram had not been determined. Theorem~\ref{thm:E} is an instance of the classical argument by Euler's formula that excludes Venn diagrams of four circles (indicated in \cite{Gr92a}): parallel squares, like circles, meet in at most two points once they are in general position. Carroll, Ruskey and Weston \cite{CRW07} bound the number of sides of convex polygons in simple Venn diagrams and show that no Venn diagram of seven triangles exists, simple or not; Theorem~\ref{thm:A} is an impossibility result of the same kind for a fixed shape under symmetry. For six curves, the survey \cite{RW05} lists among its open problems, with an attribution to Gr\"unbaum, to find a Venn diagram of six rectangles; an unrefereed preprint \cite{Se26b} describes a simple one, whose rectangles have different aspect ratios. We have not found a Venn diagram of six squares in the literature. Theorem~\ref{thm:F} gives one; whether a simple one exists is open (Section~\ref{sec:open}).
+
+\paragraph{The idea of the proofs.} Place the centre of rotation at the origin and let the first rectangle have centre $(X,Y)$ and sides $a$ and $1$, with its long sides horizontal. The other four rectangles are its images under $\rho,\dots,\rho^4$, so every edge of every rectangle has a direction that does not depend on $(X,Y,a)$. Three lines with fixed directions pass through a common point exactly when a $3\times3$ determinant vanishes, and this determinant is an affine function of $(X,Y,a)$. The order of the crossing points along an edge, whether a crossing lies on an edge, and on which side of an edge a point lies are all signs of such determinants. Hence the drawing formed by the five boundaries, and with it the Venn property, depends only on the signs of these affine functions, whose zero sets are $160$ planes in $(X,Y,a)$-space; it is constant on each cell of the arrangement of these planes, that is, on each set of parameters at which all these functions have prescribed signs. Deciding one configuration in every cell decides all configurations.
+
+\paragraph{What is proved by hand and what is computed.} The equivalence of the two notions of symmetry (Lemma~\ref{lem:sym}), the normal form (Lemma~\ref{lem:normal}), the affine structure and the dependence of the Venn property on the sign vector (Section~\ref{sec:affine}), the incidences of $\cF(a)$ and the value of $a_0$ (Proposition~\ref{prop:F}), and Theorem~\ref{thm:E} are proved by hand. The computation enumerates the cells of the arrangements and decides the Venn property of each in exact arithmetic in $\Q(s)$ with certified floating-point sign tests; for Theorems~\ref{thm:D} and~\ref{thm:F} it checks three explicit diagrams with rational coordinates. Section~\ref{sec:comp} describes the computations and the independent implementations that agree on them.
+
+\section{Venn diagrams and symmetry}\label{sec:defs}
+
+\begin{definition}[\cite{Gr92a,Gr99}]\label{def:venn}
+Let $\cC=\{C_1,\dots,C_n\}$ be simple closed curves in the plane. For each $j$ let $\inte C_j$ and $\exte C_j$ be the bounded and the unbounded component of $\R^2\setminus C_j$. For $S\subseteq\{1,\dots,n\}$ put
+\[
+\Omega_S=\bigcap_{j\in S}\inte C_j\ \cap\ \bigcap_{j\notin S}\exte C_j .
+\]
+The family $\cC$ is an \emph{independent family} if every $\Omega_S$ is non-empty, and a \emph{Venn diagram} if every $\Omega_S$ is non-empty and connected. It is \emph{simple} if no point lies on three of the curves.
+\end{definition}
+
+Every $\Omega_S$ is open, and points on the curves belong to no $\Omega_S$. A point where two curves touch may therefore disconnect a set $\Omega_S$. The \emph{label} of a point $p\notin\bigcup_jC_j$ is the set $S$ with $p\in\Omega_S$; we also write it as a word $b_1\cdots b_n$ with $b_j=1$ for $j\in S$. When the curves are boundaries of convex bodies $K_j$ we write $\inte K_j$ and $\exte K_j$ for $\inte C_j$ and $\exte C_j$.
+
+We read a symmetry of the diagram as an isometry of the plane that maps the family onto itself, permuting the curves. The \emph{symmetry group} of $\cC$ is the group of isometries $g$ of the plane with $\{g(C_1),\dots,g(C_n)\}=\cC$, and $\cC$ is \emph{symmetric} if its symmetry group acts transitively on $\cC$ \cite{Gr92b}. In a symmetric family all curves are congruent; in particular, a symmetric Venn diagram of five squares, or of five rectangles, consists of congruent ones. Another definition in use \cite{Gr99} asks that the rotations through $2\pi/n$ about some point map the family onto itself. We call $\cC$ \emph{rotationally symmetric} if the rotation by $2\pi/n$ about some point maps $\cC$ onto itself and permutes the curves cyclically. For the curves of this paper the two notions agree.
+
+\begin{lemma}\label{lem:sym}
+Let $\cC$ be the family of boundaries of five congruent rectangles (squares included). Then $\cC$ is symmetric if and only if it is rotationally symmetric.
+\end{lemma}
+
+\begin{proof}
+A rotation by $2\pi/5$ that permutes the five curves cyclically generates a group that acts transitively, so a rotationally symmetric family is symmetric.
+
+Conversely, let $\Gamma$ be the symmetry group of $\cC$ and suppose that it acts transitively. An isometry that maps the boundary of a rectangle onto the boundary of a rectangle maps vertices to vertices, since the vertices are the points of the boundary that are not interior to a segment contained in it. So every $g\in \Gamma$ permutes the finite set $\mathcal V$ of the vertices of the five rectangles. As $\mathcal V$ contains three points that are not collinear and an isometry is determined by the images of three such points, $\Gamma$ is finite. Every $g\in \Gamma$ fixes the centroid $\bar v$ of $\mathcal V$, so $\Gamma$ consists of rotations about $\bar v$ and reflections in lines through $\bar v$.
+
+Let $\pi$ be the homomorphism from $\Gamma$ to the permutations of the five curves. Its image is transitive, so its order is divisible by $5$ and, by Cauchy's theorem, it contains an element $\zeta$ of order $5$; in the symmetric group on five letters this is a $5$-cycle. Choose $g\in \Gamma$ with $\pi(g)=\zeta$. The order $N$ of $g$ is divisible by $5$, so $g$ is a rotation about $\bar v$ and not a reflection. Write $N=5^\kappa N'$ with $5\nmid N'$ and put $\psi=g^{N'}$. Then $\pi(\psi)=\zeta^{N'}$ is a $5$-cycle and $\psi$ is a rotation of order $5^\kappa$.
+
+Suppose $\kappa\ge2$. Then $\psi^5$ is a rotation about $\bar v$ of order $5^{\kappa-1}\ge5$, and $\pi(\psi^5)=\zeta^{5N'}$ is the identity, so $\psi^5$ maps each of the five curves onto itself. A rotation that maps the boundary of a rectangle onto itself fixes the centre of the rectangle and has angle a multiple of $\pi/2$, so its order divides $4$. This is a contradiction, so $\kappa=1$, and $\psi$ is a rotation about $\bar v$ by $2\pi j/5$ with $5\nmid j$. Choose an integer $j'$ with $jj'\equiv1\pmod 5$. Then $\psi^{j'}$ is the rotation by $2\pi/5$ about $\bar v$, and $\pi(\psi^{j'})=\zeta^{N'j'}$ is a $5$-cycle because $5\nmid N'j'$.
+
+For example, if the curves are five squares with a common centre, each turned by $18^\circ$ against the previous one, then $g$ may be the rotation by $18^\circ$, of order $N=20$, and $\psi=g^4$ is the rotation by $72^\circ$.
+\end{proof}
+
+\section{The affine structure of the incidences}\label{sec:affine}
+
+\subsection{Normal form}
+
+For real $X,Y$ and $a>0$ let $R_0=R_0(X,Y,a)=[X-\frac a2,X+\frac a2]\times[Y-\frac12,Y+\frac12]$, let $R_k=\rho^k(R_0)$ for $k\in\Z_5$, and let $\cC(X,Y,a)$ be the family of the boundaries $C_k=\partial R_k$. Then $\cF(a)=\cC(\frac a2-\gamma,\frac12-\frac1{\sqrt5},a)$.
+
+\begin{lemma}\label{lem:normal}
+Let $a\ge1$. Every rotationally symmetric family of five $a\times1$ rectangles is congruent to $\cC(X,Y,a)$ for some $X\ge0$, $Y\ge0$. If $a=1$, one may take $0\le Y\le X$. If $\cC(X,Y,a)$ is a Venn diagram, then $|X|<\frac a2$ and $|Y|<\frac12$.
+\end{lemma}
+
+\begin{proof}
+Translate the centre of the rotation to $O$. Then $\rho$ maps the family onto itself and permutes its curves cyclically. Rotations about $O$ commute with $\rho$, so after a rotation of the whole family about $O$ this still holds, and the long sides of one of the rectangles, $R_0$, are horizontal. The family consists of $R_0,\rho R_0,\dots,\rho^4R_0$, so it is $\cC(X,Y,a)$ with $(X,Y)$ the centre of $R_0$.
+
+Let $\tau$ be the reflection in the $x$-axis and $\iota$ the half-turn about $O$. Then $\tau R_0(X,Y,a)=R_0(X,-Y,a)$ and $\tau\rho=\rho^{-1}\tau$, so $\tau$ maps $\cC(X,Y,a)$ onto $\cC(X,-Y,a)$; and $\iota$ commutes with $\rho$ and maps $\cC(X,Y,a)$ onto $\cC(-X,-Y,a)$. For $a=1$, the reflection $\varphi$ in the line $y=x$ satisfies $\varphi R_0(X,Y,1)=R_0(Y,X,1)$ and $\varphi\rho=\rho^{-1}\varphi$, so it maps $\cC(X,Y,1)$ onto $\cC(Y,X,1)$. The maps $(X,Y)\mapsto(X,-Y)$ and $(X,Y)\mapsto(-X,-Y)$ bring $(X,Y)$ into the closed quadrant $X,Y\ge0$, and together with $(X,Y)\mapsto(Y,X)$ they generate the eight symmetries of a square centred at the origin, under which every point has an image with $0\le Y\le X$.
+
+If $\cC(X,Y,a)$ is a Venn diagram, the set $\Omega_{\{0,\dots,4\}}=\bigcap_k\inte R_k$ is non-empty, convex and invariant under $\rho$. For $z$ in it, the points $\rho^k(z)$, $k\in\Z_5$, lie in it, and their average is $O$, because $\sum_k\rho^k(z)=0$ (in complex notation, $z\sum_k\omega^k=0$ with $\omega=e^{2\pi i/5}$). By convexity $O\in\inte R_0$, that is, $|X|<\frac a2$ and $|Y|<\frac12$.
+\end{proof}
+
+\subsection{Edge lines}
+
+Let $u_0=(1,0)$, $u_1=(0,1)$, $u_2=(-1,0)$, $u_3=(0,-1)$. For $l=4k+e$ with $k\in\Z_5$ and $e\in\{0,1,2,3\}$ put
+\[
+n_l=\rho^k(u_e),\qquad h_l=h_e,\quad\text{where}\quad h_0=\tfrac a2+X,\ h_1=\tfrac12+Y,\ h_2=\tfrac a2-X,\ h_3=\tfrac12-Y,
+\]
+and let $\ell_l$ be the line $\{p:n_l\cdot p=h_l\}$. Then $R_k=\{p: n_{4k+e}\cdot p\le h_e,\ e=0,1,2,3\}$, because $\rho^k(u_e)\cdot\rho^k(q)=u_e\cdot q$. The vector $n_l$ is the outer unit normal of the side $\Sigma_l=R_k\cap\ell_l$ of $R_k$, and its polar angle is $72k+90e$ degrees, a multiple of $18^\circ$. The normals do not depend on $(X,Y,a)$, and the offsets $h_l$ are affine functions of $(X,Y,a)$. We call $k$ the rectangle of the line $\ell_l$.
+
+\begin{lemma}\label{lem:par}
+Two lines $\ell_l$, $\ell_{l'}$ with $l\ne l'$ are parallel if and only if they belong to the same rectangle and $e-e'$ is even. In particular, sides of different rectangles are never parallel, no two sides overlap, and any two of the curves $C_k$ meet in finitely many points.
+\end{lemma}
+
+\begin{proof}
+The lines are parallel if and only if $72(k-k')+90(e-e')\equiv0\pmod{180}$, that is, $4(k-k')+5(e-e')\equiv0\pmod{10}$. The left side is even only if $5(e-e')$ is even, so $e-e'$ is even and $4(k-k')\equiv0\pmod{10}$, which gives $k=k'$ in $\Z_5$. Opposite sides of one rectangle lie on distinct parallel lines.
+\end{proof}
+
+For $u,v\in\R^2$ write $u\times v=u_1v_2-u_2v_1$, and let $d_l=(-n_{l,2},n_{l,1})$ be $n_l$ turned by $90^\circ$; walking along $\ell_l$ in direction $d_l$, the interior of $R_k$ is on the left. Let $\Lambda$ be the set of triples $\{i,j,m\}$ of indices of pairwise non-parallel lines. For $\{i,j,m\}\in\Lambda$ put
+\[
+D_{ijm}=\det\begin{pmatrix}n_{i,1}&n_{i,2}&h_i\\ n_{j,1}&n_{j,2}&h_j\\ n_{m,1}&n_{m,2}&h_m\end{pmatrix}
+= h_i\,(n_j\times n_m)+h_j\,(n_m\times n_i)+h_m\,(n_i\times n_j),
+\]
+an affine function of $(X,Y,a)$ that changes sign when two of $i,j,m$ are exchanged; we fix an order of each triple. For non-parallel $i,j$ let $p_{ij}$ be the common point of $\ell_i$ and $\ell_j$, and define $\lambda_{ij}$ by $p_{ij}=h_in_i+\lambda_{ij}d_i$; thus $\lambda_{ij}$ is the position of $p_{ij}$ along $\ell_i$.
+
+\begin{lemma}\label{lem:lambda}
+Let $\{i,j,m\}\in\Lambda$ and put $\mu_j=n_i\cdot n_j$, $\nu_j=n_i\times n_j$, and likewise $\mu_m,\nu_m$. Then $\nu_j,\nu_m$ are non-zero constants and
+\begin{enumerate}
+\item[(a)] $\lambda_{ij}=(h_j-h_i\mu_j)/\nu_j$;
+\item[(b)] $\lambda_{ij}-\lambda_{im}=-D_{ijm}/(\nu_j\nu_m)$; in particular $p_{ij}=p_{im}$ if and only if $D_{ijm}=0$;
+\item[(c)] for every point $q=h_in_i+\lambda d_i$ of $\ell_i$, $n_j\cdot q-h_j=\nu_j(\lambda-\lambda_{ij})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $n_i$ and $d_i$ form a positively oriented orthonormal basis, $n_j=\mu_jn_i+\nu_jd_i$, and $\nu_j\ne0$ because $\ell_i$ and $\ell_j$ are not parallel. For $q=h_in_i+\lambda d_i$ we get $n_j\cdot q=h_i\mu_j+\lambda \nu_j$, which gives (c), and (a) follows by setting $n_j\cdot q=h_j$. Further $n_j\times n_m=(\mu_jn_i+\nu_jd_i)\times(\mu_mn_i+\nu_md_i)=\mu_j\nu_m-\nu_j\mu_m$ because $n_i\times d_i=1$, while $n_m\times n_i=-\nu_m$ and $n_i\times n_j=\nu_j$. Hence $D_{ijm}=h_i(\mu_j\nu_m-\mu_m\nu_j)-h_j\nu_m+h_m\nu_j$, and by (a)
+\[
+\lambda_{ij}-\lambda_{im}=\frac{(h_j-h_i\mu_j)\nu_m-(h_m-h_i\mu_m)\nu_j}{\nu_j\nu_m}=-\frac{D_{ijm}}{\nu_j\nu_m}.\qedhere
+\]
+\end{proof}
+
+All the constants $n_{l,1},n_{l,2}$, $\mu_j$, $\nu_j$ are of the form $\pm\cos(18m^\circ)$ or $\pm\sin(18m^\circ)$ and lie in the field $\Q(s)$, which has degree $4$ and contains $\sqrt5=8s^2-5$ and $\gamma$. A direct computation shows that $|\Lambda|=960$, that no $D_{ijm}$ is constant, and that the zero sets of the $960$ functions $D_{ijm}$ are $160$ distinct planes in $(X,Y,a)$-space, which we call \emph{walls}. Each $D_{ijm}$ is a non-zero constant multiple of a fixed equation of its wall.
+
+The \emph{sign vector} of $(X,Y,a)$ is $\sigma(X,Y,a)=(\sgn D_{ijm}(X,Y,a))_{\{i,j,m\}\in\Lambda}\in\{-1,0,1\}^\Lambda$; it is determined by the signs of the $160$ wall equations. A \emph{cell} is a non-empty set of points of a region of parameter space on which $\sigma$ takes a given value. Each cell is the intersection of the region with open half-spaces and walls, so it is convex when the region is convex.
+
+\subsection{The sign vector decides the Venn property}
+
+Let $U=\bigcup_kC_k$ and let $G$ be the plane graph whose vertices are the vertices of the rectangles and the points lying on two or more of the curves, and whose edges are the closures of the components of $U$ minus the vertices; by Lemma~\ref{lem:par} the vertex set is finite and every edge is a segment. The \emph{faces} of $\cC(X,Y,a)$ are the components of $\R^2\setminus U$. All points of a face have the same label.
+
+\begin{lemma}\label{lem:faces}
+A family of simple closed curves is a Venn diagram if and only if every label is the label of exactly one face.
+\end{lemma}
+
+\begin{proof}
+$\Omega_S$ is the union of the faces with label $S$. These faces are disjoint, open and connected, so $\Omega_S$ is non-empty and connected if and only if there is exactly one of them.
+\end{proof}
+
+\begin{lemma}\label{lem:conn}
+Let $K_1,\dots,K_n$ be compact convex sets with non-empty interior and equal area, and let $C_j=\partial K_j$. If $U=\bigcup_jC_j$ is disconnected, then $\{C_1,\dots,C_n\}$ is not a Venn diagram.
+\end{lemma}
+
+\begin{proof}
+Each $C_j$ is connected, so if every two of the curves met, $U$ would be connected. Let $C_i\cap C_j=\emptyset$. Since $C_j$ is connected and disjoint from $C_i$, it lies in $\inte K_i$ or in $\exte K_i$. If $C_j\subset\inte K_i$ then $K_j=\operatorname{conv}C_j\subset\inte K_i$, and $\inte K_i\setminus K_j$ is a non-empty open set, so $K_j$ has smaller area than $K_i$, which is excluded; the same holds with $i$ and $j$ exchanged. Hence $C_j\subset\exte K_i$ and $C_i\subset\exte K_j$. Suppose $z\in\inte K_i\cap\inte K_j$. The connected set $K_j$ contains $z\in\inte K_i$ and the points of $C_j\subset\exte K_i$, so it meets $C_i$; as $C_i\cap C_j=\emptyset$, $C_i$ meets $\inte K_j$, a contradiction. So $\inte K_i\cap\inte K_j=\emptyset$, and $\Omega_S=\emptyset$ for every $S\supseteq\{i,j\}$.
+\end{proof}
+
+\begin{proposition}\label{prop:sign}
+For $a>0$, whether $U$ is connected depends only on $\sigma(X,Y,a)$; if $U$ is connected, the number of faces of $\cC(X,Y,a)$ and the multiset of their labels depend only on $\sigma(X,Y,a)$. Consequently, whether $\cC(X,Y,a)$ is a Venn diagram depends only on $\sigma(X,Y,a)$, and it is the same at all points of a cell.
+\end{proposition}
+
+\begin{proof}
+We show how to compute from $\sigma=\sigma(X,Y,a)$ and from constants the graph $G$, the cyclic order of the edges at each of its vertices, and the labels of its faces.
+
+\emph{Points on a side.} Let $\ell_i$ belong to the rectangle $R_r$, and let $i^-,i^+$ be the two lines of $R_r$ adjacent to $\ell_i$ (perpendicular to it). The side $\Sigma_i$ is the segment of $\ell_i$ with end points $p_{ii^-}$ and $p_{ii^+}$, the two vertices of $R_r$ on $\ell_i$. For a line $\ell_j$ of another rectangle, $\{i,j,i^\pm\}\in\Lambda$ by Lemma~\ref{lem:par}, so by Lemma~\ref{lem:lambda}(b) the signs of $\lambda_{ij}-\lambda_{ii^-}$ and $\lambda_{ij}-\lambda_{ii^+}$ are read from $\sigma$; they decide whether $p_{ij}\in \Sigma_i$. The point $p_{ij}$ is a point of $C_r\cap C_{r'}$ ($r'$ the rectangle of $\ell_j$) exactly when $p_{ij}\in \Sigma_i$ and $p_{ij}\in \Sigma_j$, and every point of $C_r\cap C_{r'}$ is of this form. So the set of vertices of $G$ on $\Sigma_i$, given as points $p_{ij}$, is determined, and so is their order along $\ell_i$: for two such points $p_{ij},p_{im}$ with $\ell_j,\ell_m$ not parallel the order is the sign of $\lambda_{ij}-\lambda_{im}$; if $\ell_j,\ell_m$ are opposite sides of one rectangle, then $n_m=-n_j$, and Lemma~\ref{lem:lambda}(a) gives $\lambda_{ij}-\lambda_{im}=(h_j+h_m)/\nu_j$, where $h_j+h_m$ is $a$ or $1$, so the order is fixed.
+
+\emph{Identifications.} A vertex of $G$ may arise as $p_{ij}$ for several pairs. Two points $p_{ij}$ and $p_{ml}$ can coincide only if the lines $\ell_i,\ell_j,\ell_m,\ell_l$ pass through one point, and then no two of them are distinct parallel lines, since such lines are disjoint. So if two of them are distinct and parallel, the points differ. Otherwise, if $\{m,l\}\cap\{i,j\}=\emptyset$, then $p_{ij}=p_{ml}$ holds exactly when $p_{ij}=p_{im}$ and $p_{mi}=p_{ml}$, that is, when $D_{ijm}=0$ and $D_{mil}=0$; and if, say, $m=i$ and $l\ne j$, then $p_{ij}=p_{il}$ holds exactly when $D_{ijl}=0$. So the equality of any two representations is read from $\sigma$, and the vertex set of $G$ is determined as a set of classes.
+
+\emph{Edges and rotation system.} The edges of $G$ join consecutive vertices along each side. At a vertex $v$, each edge leaves $v$ along some side $\Sigma_i$ in direction $d_i$ or $-d_i$; which of these occur is decided by the position of $v$ on $\Sigma_i$ (an end point of $\Sigma_i$ has one of them, an interior point both). The directions $\pm d_i$ are fixed vectors, pairwise distinct for the distinct lines through $v$, so the cyclic order of the edges around $v$ is the cyclic order of fixed angles. Thus $G$ with its rotation system is determined by $\sigma$, and whether $G$ (equivalently $U$) is connected is a property of this abstract graph.
+
+\emph{Faces.} If $G$ is connected, its faces correspond to the orbits of the face-tracing permutation of the rotation system: a dart (an edge with a direction) is followed by the dart that leaves the head of the first one next in clockwise order after the reverse dart. Each orbit is the boundary walk of the face on the left of its darts; this is the face-tracing procedure for embedded graphs \cite{MT01}.
+
+\emph{Labels.} Let $f$ be a face, and let $\delta$ be a dart of its boundary walk on the side $\Sigma_i$ of $R_r$, leaving the vertex $u$ in direction $\varepsilon d_i$, $\varepsilon=\pm1$. The face lies to the left of $\delta$, and the left of $d_i$ is the direction $-n_i$, so $f\subseteq\inte R_r$ if and only if $\varepsilon=1$. For another rectangle $R_{r'}$, consider the point $q=u+\theta\varepsilon d_i$ with $\theta>0$ small. It lies in the relative interior of the edge of $\delta$, so it is not on $C_{r'}$ (a point of $C_{r'}\cap \Sigma_i$ is a vertex), and the points of $f$ near $q$ lie on the same side of $C_{r'}$ as $q$. By Lemma~\ref{lem:lambda}(c), $q\in\inte R_{r'}$ if and only if $\nu_j(\lambda_q-\lambda_{ij})<0$ for the four lines $\ell_j$ of $R_{r'}$, where $\lambda_q=\lambda_u+\theta\varepsilon$ is the position of $q$ along $\ell_i$. For small $\theta$ the sign of $\lambda_q-\lambda_{ij}$ is the sign of $\lambda_u-\lambda_{ij}$ if that is non-zero, and $\varepsilon$ otherwise. Write $u=p_{il}$ with $\ell_l$ a line through $u$ other than $\ell_i$. If $\ell_l=\ell_j$, then $\lambda_u-\lambda_{ij}=0$. If $\ell_l$ and $\ell_j$ are opposite sides of $R_{r'}$, the sign of $\lambda_{il}-\lambda_{ij}$ is fixed, as shown above. Otherwise it is read from $\sigma$. So the label of $f$ is determined.
+
+The last statement follows from Lemmas~\ref{lem:faces} and~\ref{lem:conn}: the rectangles are congruent, so a disconnected $U$ means no Venn diagram, and for connected $U$ the Venn property is the condition that the $32$ labels are carried by $32$ faces, one each.
+\end{proof}
+
+\begin{corollary}\label{cor:cells}
+On every cell of the arrangement of the $160$ walls in $(X,Y,a)$-space, of any dimension, either all configurations $\cC(X,Y,a)$ are Venn diagrams or none is. The same holds for the cells of the arrangement of the lines in which the walls meet a plane $a=\mathrm{const}$, and for the intervals into which the walls cut any line of parameter space.
+\end{corollary}
+
+\begin{remark}\label{rem:count}
+Let $U$ be connected and the diagram simple, and let $V$ be the number of points that lie on two curves. Each of these points has degree $4$ in $G$, and every other vertex of $G$, a vertex of a rectangle on no other curve, has degree $2$. Euler's formula then gives $V+2$ faces. So there are $32$ faces exactly when $V=30$, and the diagram is a Venn diagram if and only if moreover the $32$ labels all occur.
+\end{remark}
+
+\section{Five squares}\label{sec:squares}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+By Lemmas~\ref{lem:sym} and~\ref{lem:normal}, a symmetric Venn diagram of five squares would be congruent to $\cC(X,Y,1)$ with $(X,Y)$ in the triangle $T=\{0\le Y\le X<\frac12\}$. Let $\bar T$ be its closure. The $160$ walls meet the plane $a=1$ in $160$ distinct lines; one of them is the side $X=\frac12$ of $\bar T$ (Figure~\ref{fig:arr}). We call the vertices, edges and two-dimensional faces into which these lines and the sides of $\bar T$ cut $\bar T$ the \emph{pieces} of $\bar T$. There are $343$ vertices, $721$ edges and $379$ two-dimensional pieces, and $343-721+379=1$ is the Euler characteristic of $\bar T$. The sign vector is constant on each piece, so each piece lies in one cell. Of the $1443$ pieces, $23$ ($12$ vertices and $11$ edges) lie on the side $X=\frac12$, where by Lemma~\ref{lem:normal} there is no Venn diagram; the other $(343-12)+(721-11)+379=1420$ pieces lie in $T$ and form $1384$ cells, because a piece on the side $Y=0$ or $Y=X$ that lies on at most one of the lines has the sign vector of a neighbouring piece. By Corollary~\ref{cor:cells} it suffices to decide one point, or the sign vector, of each of the $1384$ cells in $T$. The computation of Section~\ref{sec:comp} finds that none of them is a Venn diagram.
+
+The list of pieces is complete. Every point of $\bar T$ that lies on two of the lines is an enumerated vertex. A point on exactly one line lies between two consecutive vertices of that line in $\bar T$, since the end points of each segment are vertices on the boundary of $\bar T$. A two-dimensional piece is a convex polygon; it has a side on one of the lines or on the boundary of $\bar T$, and it is found as one of the two sides of the enumerated edges, with its sign vector obtained from that of the edge by changing the one sign that vanishes on the edge.
+\end{proof}
+
+Two further computations confirm Theorem~\ref{thm:A}. The quadrant $0\le X,Y\le\frac12$, which contains $T$ and its mirror image, is cut into $672$ vertices, $1416$ edges and $745$ two-dimensional cells, with no Venn diagram among them; the first program and, independently, the certificate program of Section~\ref{sec:comp} obtain these counts. A third program, written independently of both, treats the whole plane of $(X,Y)$ without any reduction by symmetry: the $160$ lines form an arrangement with $8624$ vertices, $18496$ edges (bounded and unbounded) and $9873$ two-dimensional cells, and none of the $36993$ cells gives a Venn diagram. The number of two-dimensional cells agrees with the number of faces of an arrangement of lines, which is $1$ plus the number of lines plus the sum over all vertices of the number of lines through the vertex minus $1$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=20]
+\draw[wall] (0.18819,0.00000)--(0.50000,0.22654); \draw[wall] (0.10900,0.10900)--(0.18819,0.00000); \draw[wall] (0.21525,0.00000)--(0.31885,0.31885); \draw[wall] (0.31885,0.31885)--(0.50000,0.37771); \draw[wall] (0.10900,0.10900)--(0.25902,0.00000); \draw[wall] (0.25902,0.00000)--(0.50000,0.17508); \draw[wall] (0.25476,0.25476)--(0.50000,0.17508); \draw[wall] (0.16246,0.16246)--(0.50000,0.27213); \draw[wall] (0.16246,0.16246)--(0.21525,0.00000); \draw[wall] (0.07919,0.07919)--(0.18819,0.00000); \draw[wall] (0.18819,0.00000)--(0.50000,0.42917); \draw[wall] (0.22361,0.00000)--(0.22361,0.22361); \draw[wall] (0.35065,0.35065)--(0.50000,0.17508); \draw[wall] (0.35065,0.35065)--(0.50000,0.35065); \draw[wall] (0.20172,0.00000)--(0.50000,0.35065); \draw[wall] (0.04035,0.04035)--(0.08779,0.00000); \draw[wall] (0.02573,0.02573)--(0.03926,0.00000); \draw[wall] (0.15542,0.15542)--(0.45106,0.00000); \draw[wall] (0.02573,0.02573)--(0.02573,0.00000); \draw[wall] (0.10900,0.10900)--(0.20172,0.00000); \draw[wall] (0.48647,0.00000)--(0.50000,0.02573); \draw[wall] (0.45106,0.00000)--(0.50000,0.02573); \draw[wall] (0.08278,0.08278)--(0.10967,0.00000); \draw[wall] (0.05279,0.00000)--(0.05279,0.05279); \draw[wall] (0.31885,0.31885)--(0.48647,0.00000); \draw[wall] (0.03926,0.00000)--(0.08278,0.08278); \draw[wall] (0.35065,0.35065)--(0.35065,0.00000); \draw[wall] (0.08278,0.08278)--(0.50000,0.30212); \draw[wall] (0.10967,0.00000)--(0.16246,0.16246); \draw[wall] (0.08779,0.00000)--(0.50000,0.35065); \draw[wall] (0.02573,0.02573)--(0.50000,0.02573); \draw[wall] (0.07919,0.07919)--(0.13673,0.00000); \draw[wall] (0.16246,0.16246)--(0.50000,0.05279); \draw[wall] (0.25476,0.25476)--(0.33754,0.00000); \draw[wall] (0.33754,0.00000)--(0.50000,0.05279); \draw[wall] (0.22361,0.22361)--(0.50000,0.22361); \draw[wall] (0.23713,0.00000)--(0.50000,0.22361); \draw[wall] (0.10900,0.10900)--(0.23713,0.00000); \draw[wall] (0.31885,0.31885)--(0.50000,0.22361); \draw[wall] (0.15542,0.15542)--(0.23713,0.00000); \draw[wall] (0.07467,0.00000)--(0.50000,0.22361); \draw[wall] (0.05279,0.05279)--(0.50000,0.05279); \draw[wall] (0.02573,0.02573)--(0.07467,0.00000); \draw[wall] (0.08278,0.08278)--(0.33754,0.00000); \draw[wall] (0.04035,0.04035)--(0.07467,0.00000); \draw[wall] (0.35065,0.35065)--(0.50000,0.22361); \draw[wall] (0.33754,0.00000)--(0.50000,0.50000); \draw[wall] (0.13673,0.00000)--(0.50000,0.50000); \draw[wall] (0.07467,0.00000)--(0.50000,0.50000); \draw[wall] (0.23713,0.00000)--(0.50000,0.50000);
+\draw[line width=0.8pt] (0,0)--(0.5,0)--(0.5,0.5)--cycle;
+\fill[red!80!black] (0.149839,0.052786) circle (0.004);
+\node[below] at (0,0) {\small $(0,0)$};
+\node[below] at (0.5,0) {\small $(\frac12,0)$};
+\node[right] at (0.5,0.5) {\small $(\frac12,\frac12)$};
+\node at (0.27,-0.035) {\small $X$};
+\node at (0.53,0.25) {\small $Y$};
+\end{tikzpicture}
+\caption{The lines in which the $160$ walls meet the plane $a=1$, restricted to the triangle $\bar T=\{0\le Y\le X\le\frac12\}$ of positions $(X,Y)$ of the centre of the first square. The Venn property is constant on each vertex, edge and face; it fails on all of them. At the marked vertex all $32$ labels occur, on $37$ faces.}\label{fig:arr}
+\end{figure}
+
+\begin{remark}\label{rem:near}
+The configurations of squares fail to be Venn diagrams in two different ways. In the plane $a=1$, a cell whose union of boundaries is connected and that has exactly $32$ faces carries at most $27$ labels, and a cell that carries all $32$ labels has at least $37$ faces. In the quadrant $X,Y\ge0$ the value $37$ is attained at four vertices and on eight edges of the arrangement. At the vertex $(X,Y)=(0.149839\ldots,\frac12-\frac1{\sqrt5})$ (Figure~\ref{fig:arr}) the labels $\{0,1,2\}$, $\{1,2,3\}$, $\{2,3,4\}$, $\{0,3,4\}$, $\{0,1,4\}$, which form one orbit of $\rho$, are carried by two faces each.
+\end{remark}
+
+\section{Five congruent rectangles}\label{sec:rect}
+
+\subsection{The diagram \texorpdfstring{$\cF(a)$}{F(a)}}
+
+\begin{proposition}\label{prop:F}
+Let $a\ge1$ and let $R_k$, $k\in\Z_5$, be the rectangles of $\cF(a)$.
+\begin{enumerate}
+\item[(a)] The point $P_1=(0,1-\frac1{\sqrt5})$ lies in the interior of the top side of $R_0$ and of the bottom sides of $R_2$ and $R_3$.
+\item[(b)] The point $P_2=(-\gamma,-\frac{5-\sqrt5}{10})$ lies in the interior of the left sides of $R_0$ and $R_1$ and of the bottom side of $R_4$.
+\item[(c)] The vertex $\rho^3(-\gamma,1-\frac1{\sqrt5})$ of $R_3$ is $(a_0-\gamma,-\frac{\sqrt5}{10})$, and
+\[
+a_0=\gamma(1+\cos36^\circ)+\Bigl(1-\frac1{\sqrt5}\Bigr)\sin36^\circ=\sqrt{\frac{25-2\sqrt5}{20}}.
+\]
+It lies on the line of the right side of $R_0$ if and only if $a=a_0$, and then in the interior of that side.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We use $\cos72^\circ=\frac{\sqrt5-1}4$, $\cos36^\circ=\frac{\sqrt5+1}4$, $s^2=\frac{5+\sqrt5}8$ and $\gamma=\frac25s$. A point $p$ lies on the bottom side of $R_k$ if $\rho^{-k}(p)$ lies on the bottom side $y=-\frac1{\sqrt5}$, $-\gamma\le x\le a-\gamma$, of $R_0$, and similarly for the other sides.
+
+(a) The top side of $R_0$ is $y=1-\frac1{\sqrt5}$, $-\gamma\le x\le a-\gamma$, and contains $P_1$ in its interior. The rotations by $\mp144^\circ$ map $P_1$ to $(\pm\sin36^\circ(1-\frac1{\sqrt5}),\,-\cos36^\circ(1-\frac1{\sqrt5}))$, and $\cos36^\circ(1-\frac1{\sqrt5})=\frac{(\sqrt5+1)(\sqrt5-1)}{4\sqrt5}=\frac1{\sqrt5}$. As $\sin36^\circ(1-\frac1{\sqrt5})=0.3249\ldots$ lies strictly between $-\gamma=-0.3804\ldots$ and $a-\gamma\ge0.6195\ldots$, both images are interior points of the bottom side of $R_0$; so $P_1$ is interior to the bottom sides of $R_2=\rho^2R_0$ and $R_3=\rho^{-2}R_0$.
+
+(b) $P_2$ has $x=-\gamma$ and $y=-0.2763\ldots\in(-\frac1{\sqrt5},1-\frac1{\sqrt5})$, so it is interior to the left side of $R_0$. The rotation by $-72^\circ$ maps $P_2$ to $(x',y')$ with
+\begin{align*}
+x'&=-\gamma\cos72^\circ-s\,\tfrac{5-\sqrt5}{10}=-s\Bigl(\tfrac{\sqrt5-1}{10}+\tfrac{5-\sqrt5}{10}\Bigr)=-\gamma,\\
+y'&=s\gamma-\cos72^\circ\,\tfrac{5-\sqrt5}{10}=\tfrac{5+\sqrt5}{20}-\tfrac{3\sqrt5-5}{20}=\tfrac{5-\sqrt5}{10},
+\end{align*}
+an interior point of the left side of $R_0$; so $P_2$ is interior to the left side of $R_1$. The rotation by $72^\circ$ maps $P_2$ to
+\[
+\Bigl(-\gamma\cos72^\circ+s\,\tfrac{5-\sqrt5}{10},\ -s\gamma-\cos72^\circ\,\tfrac{5-\sqrt5}{10}\Bigr)=\Bigl(s\,\tfrac{3-\sqrt5}{5},\ -\tfrac1{\sqrt5}\Bigr),
+\]
+and $s\frac{3-\sqrt5}5=0.1453\ldots$ lies strictly between $-\gamma$ and $a-\gamma$; so $P_2$ is interior to the bottom side of $\rho^{-1}R_0=R_4$.
+
+(c) The rotation by $216^\circ$ has $\cos216^\circ=-\cos36^\circ$ and $\sin216^\circ=-\sin36^\circ$, so it maps $(-\gamma,1-\frac1{\sqrt5})$ to $(\gamma\cos36^\circ+(1-\frac1{\sqrt5})\sin36^\circ,\ \gamma\sin36^\circ-(1-\frac1{\sqrt5})\cos36^\circ)$. Let $\alpha=\gamma(1+\cos36^\circ)+(1-\frac1{\sqrt5})\sin36^\circ$; the first coordinate is $\alpha-\gamma$. For the second, $\gamma\sin36^\circ=\frac25\sin72^\circ\sin36^\circ=\frac15(\cos36^\circ-\cos108^\circ)=\frac15(\cos36^\circ+\cos72^\circ)=\frac{\sqrt5}{10}$, and $(1-\frac1{\sqrt5})\cos36^\circ=\frac1{\sqrt5}$ as in (a), so the second coordinate is $\frac{\sqrt5}{10}-\frac{2\sqrt5}{10}=-\frac{\sqrt5}{10}$. We show below that $\alpha=a_0$. The right side of $R_0$ lies on $x=a-\gamma$, so the vertex lies on its line exactly when $a=a_0$, and $-\frac1{\sqrt5}<-\frac{\sqrt5}{10}<1-\frac1{\sqrt5}$ puts it inside the side. Finally, $\sin36^\circ=2\sin18^\circ\cos18^\circ=\frac{s(\sqrt5-1)}{2}$ because $\cos18^\circ=s$ and $\sin18^\circ=\frac{\sqrt5-1}4$, and $1-\frac1{\sqrt5}=\frac{5-\sqrt5}5$, so
+\[
+\alpha=\frac{2s}5\cdot\frac{\sqrt5+5}4+\frac{5-\sqrt5}5\cdot\frac{s(\sqrt5-1)}2=\frac{s(\sqrt5+5)}{10}+\frac{s(6\sqrt5-10)}{10}=\frac{s(7\sqrt5-5)}{10}.
+\]
+Then $\alpha^2=\frac{5+\sqrt5}8\cdot\frac{(7\sqrt5-5)^2}{100}=\frac{(5+\sqrt5)(270-70\sqrt5)}{800}=\frac{1000-80\sqrt5}{800}=\frac{25-2\sqrt5}{20}$, so $\alpha=a_0$ since $\alpha>0$, and $(a_0^2-\frac54)^2=\frac{1}{20}$ gives $80a_0^4-200a_0^2+121=0$.
+\end{proof}
+
+The parameter point of $\cF(a)$ is $(X,Y,a)=(\frac a2-\gamma,\frac12-\frac1{\sqrt5},a)$; as $a$ varies it runs along a line $L_{\cF}$ of parameter space, and three sides of $R_0$ do not move: only the right side $x=a-\gamma$ does. By Proposition~\ref{prop:F}(a),(b), the ten triples of lines through the points $\rho^k(P_1)$ and $\rho^k(P_2)$ give ten functions $D_{ijm}$ that vanish identically on $L_{\cF}$. At $a=a_0$ the vertex of $R_3$ in Proposition~\ref{prop:F}(c) touches the right side of $R_0$; for $a<a_0$ this side cuts off a corner of $R_3$ (Figure~\ref{fig:a0}).
+
+\begin{proposition}\label{prop:Fvenn}
+For $a\ge1$, $\cF(a)$ is a Venn diagram if and only if $a>a_0$. For $1\le a<a_0$ it has $42$ faces and all $32$ labels occur; for $a=a_0$ it has $37$ faces. For every $a>a_0$ exactly ten points lie on three of its curves, and no point lies on four.
+\end{proposition}
+
+\begin{proof}
+Along $L_{\cF}$ each $D_{ijm}$ is an affine function of $a$ with coefficients in $\Q(s)$. Exactly ten of the $960$ functions vanish identically, those of Proposition~\ref{prop:F}(a),(b); the others have $16$ distinct zeros in $[1,\infty)$, the smallest being $a_0$ (the zero of the function of the triple formed by the right side of $R_0$ and the two sides of $R_3$ at the vertex of Proposition~\ref{prop:F}(c)) and the largest $3.0776\ldots$. By Corollary~\ref{cor:cells}, the Venn property is constant on each of the $17$ open intervals into which these zeros cut $(1,\infty)$, the last one unbounded. The computation decides one point of each interval, the point $a=1$ and each zero, in exact arithmetic with certified sign tests: the diagram is a Venn diagram at every test point $a>a_0$, with $32$ faces, and it is not one at $a=1$, on $(1,a_0)$ ($42$ faces, all labels present) and at $a_0$ ($37$ faces). At every test point $a>a_0$ exactly ten points lie on three curves and none on four; by Proposition~\ref{prop:sign} the vertices of $G$, and so this number, depend only on the sign vector, so the same holds for every $a>a_0$.
+\end{proof}
+
+The zeros above $a_0$ are values of $a$ at which further incidences occur. At one of them, $a=1.106965\ldots$, five vertices of rectangles, one orbit of $\rho$, lie on the boundaries of other rectangles; at the other zeros no vertex of a rectangle lies on another rectangle. At every zero above $a_0$, $\cF(a)$ is a Venn diagram with $32$ faces and exactly ten points on three curves.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=2.4]
+\def\gam{0.3804226065}\def\isf{0.4472135955}\def\aa{1.5}
+\foreach \k/\st in {0/c0,1/c1,2/c2,3/c3,4/c4}
+  \draw[\st,line width=0.7pt,rotate=72*\k] (-\gam,-\isf) rectangle (\aa-\gam,1-\isf);
+\foreach \k in {0,...,4} {
+  \fill[rotate=72*\k] (0,0.5527864045) circle (0.028);
+  \draw[fill=white,rotate=72*\k] (-0.3804226065-0.026,-0.2763932023-0.026) rectangle (-0.3804226065+0.026,-0.2763932023+0.026);
+}
+\draw (0,0) node[cross out,draw,inner sep=1.3pt] {};
+\node[blue!80!black] at (1.02,0.42) {\small $R_0$};
+\end{tikzpicture}
+\caption{The symmetric Venn diagram $\cF(3/2)$ of five congruent $\frac32\times1$ rectangles, with the centre $O$ of the rotation marked by a cross. At the dots, the orbit of $P_1$, the top side of one rectangle and the bottom sides of two others cross; at the squares, the orbit of $P_2$, two left sides and one bottom side cross.}\label{fig:F}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tabular}{ccc}
+\begin{tikzpicture}[scale=15]
+\def\gam{0.3804226065}\def\isf{0.4472135955}\def\aa{1}
+\clip (0.5327,-0.3236) rectangle (0.7327,-0.1236);
+\foreach \k/\st in {0/c0,1/c1,2/c2,3/c3,4/c4}
+  \draw[\st,line width=0.8pt,rotate=72*\k] (-\gam,-\isf) rectangle (\aa-\gam,1-\isf);
+\draw[gray] (0.5327,-0.3236) rectangle (0.7327,-0.1236);
+\end{tikzpicture}
+&
+\begin{tikzpicture}[scale=15]
+\def\gam{0.3804226065}\def\isf{0.4472135955}\def\aa{1.0131106565}
+\clip (0.5327,-0.3236) rectangle (0.7327,-0.1236);
+\foreach \k/\st in {0/c0,1/c1,2/c2,3/c3,4/c4}
+  \draw[\st,line width=0.8pt,rotate=72*\k] (-\gam,-\isf) rectangle (\aa-\gam,1-\isf);
+\fill (0.6326880500,-0.2236067977) circle (0.004);
+\draw[gray] (0.5327,-0.3236) rectangle (0.7327,-0.1236);
+\end{tikzpicture}
+&
+\begin{tikzpicture}[scale=15]
+\def\gam{0.3804226065}\def\isf{0.4472135955}\def\aa{1.04}
+\clip (0.5327,-0.3236) rectangle (0.7327,-0.1236);
+\foreach \k/\st in {0/c0,1/c1,2/c2,3/c3,4/c4}
+  \draw[\st,line width=0.8pt,rotate=72*\k] (-\gam,-\isf) rectangle (\aa-\gam,1-\isf);
+\draw[gray] (0.5327,-0.3236) rectangle (0.7327,-0.1236);
+\end{tikzpicture}
+\\
+$a=1$ & $a=a_0$ & $a=1.04$
+\end{tabular}
+\caption{The window $[0.5327,0.7327]\times[-0.3236,-0.1236]$ of $\cF(a)$ around the vertex $(a_0-\gamma,-\frac{\sqrt5}{10})$ of $R_3$ (orange). The right side of $R_0$ (blue) is the vertical segment $x=a-\gamma$. For $a<a_0$ it cuts off a corner of $R_3$ and creates two extra crossings in each of the five rotated copies of this window; at $a=a_0$ it passes through the vertex (dot); for $a>a_0$ it misses $R_3$ there.}\label{fig:a0}
+\end{figure}
+
+\begin{remark}\label{rem:fig4}
+The figure \cite[Fig.~4]{Gr92b} shows five congruent rectangles with sides in ratio about $1.02$ forming a symmetric Venn diagram. By Theorem~\ref{thm:C} such a diagram is, up to an isometry, $\cF(a)$ for some $a>a_0$, and a comparison of the drawing with $\cF(1.02)$ turned by $180^\circ$ shows the same configuration. The survey \cite{RW05} describes its picture of the diagram as redrawn from \cite{Gr75}.
+\end{remark}
+
+\subsection{All symmetric diagrams of five rectangles}
+
+\begin{proof}[Proof of Theorems~\ref{thm:B} and~\ref{thm:C}]
+By Lemmas~\ref{lem:sym} and~\ref{lem:normal}, every symmetric Venn diagram of five congruent $a\times1$ rectangles, $a\ge1$, is congruent to $\cC(X,Y,a)$ with $(X,Y,a)$ in the region $\Delta=\{0\le X\le\frac a2,\ 0\le Y\le\frac12,\ a\ge1\}$; the faces $X=\frac a2$ and $Y=\frac12$ are included although no Venn diagram lies on them. Let $\Delta_{16}=\Delta\cap\{a\le16\}$, a compact convex polytope. The computation of Section~\ref{sec:comp} enumerates all cells of the arrangement of the $160$ walls and the planes $X=0$, $Y=0$, $a=1$, $a=16$ in $\Delta_{16}$ (the planes $X=\frac a2$ and $Y=\frac12$ are walls): $4242$ vertices, $14510$ edges, $16083$ two-dimensional and $5814$ three-dimensional cells, with $4242-14510+16083-5814=1$, the Euler characteristic of $\Delta_{16}$. It decides each of them. Exactly $16$ vertices and $16$ edges are Venn diagrams; they are the cells of the line $L_{\cF}$ with $a>a_0$.
+
+\emph{The cells with $a>16$.} Every vertex of the arrangement of the $160$ walls and the planes $X=0$, $Y=0$, $a=1$ in $\Delta$ has $a<14.22$. Let $Z$ be a cell of that arrangement that contains a point with $a>16$. The region $\Delta$ contains no line, so the closure of $Z$, a convex polyhedron in $\Delta$, attains the minimum of $a$ at a vertex, which has $a<14.22$. Since $Z$ is convex and relatively open, it contains points with $a=16$ and points with $a$ slightly below $16$, so $Z$ meets $\Delta_{16}$ in a cell that has been decided, and by Corollary~\ref{cor:cells} the Venn property is the same on all of $Z$.
+
+Hence for $a\ge1$ the configuration $\cC(X,Y,a)$ with $(X,Y,a)\in\Delta$ is a Venn diagram if and only if it is $\cF(a)$ with $a>a_0$. Together with Proposition~\ref{prop:F}, and Proposition~\ref{prop:Fvenn} for the number of points on three curves, this proves Theorem~\ref{thm:B}, and since the reductions of Lemma~\ref{lem:normal} are isometries, it proves Theorem~\ref{thm:C}.
+\end{proof}
+
+Two parts of this computation have been repeated by a program written independently, which works in the whole plane of $(X,Y)$ for each fixed $a$ and makes no use of the reductions of Lemma~\ref{lem:normal}. For fixed $a$ the walls are lines whose directions do not depend on $a$, and the set of sign vectors realised in the plane $a=\mathrm{const}$ can change only at finitely many \emph{critical values} of $a$: where three of the lines become concurrent or where two parallel lines coincide. Between consecutive critical values the realised sign vectors are the same. The program determines the critical values exactly and decides every cell of the planes $a=c$ for all critical values $c$ in the range and for one value between any two consecutive ones. In the interval $1\le a\le a_0$ there are $8$ critical values in the open interval $(1,a_0)$, and $a_0$ is itself critical. The program examines the planes $a=1$ and $a=a_0$, the planes at the eight critical values, and one plane in each of the nine open intervals between them, $19$ planes in all, and no cell of them is a Venn diagram; this proves the ``only if'' part of Theorem~\ref{thm:B} independently of the computation above. For $a_0<a\le1.2$ there are $114$ critical values, and in every plane examined exactly four cells are Venn diagrams, the points $(\pm(\frac a2-\gamma),\pm(\frac12-\frac1{\sqrt5}))$, which are $\cF(a)$ and its images under the reflections and the half-turn of Lemma~\ref{lem:normal}. The same holds in the planes $a=\frac32,2,10$. So for $a_0<a\le1.2$ and for $a=\frac32,2,10$ Theorem~\ref{thm:C} is proved by two independent computations; for the other values of $a$ it rests on the computation in $\Delta_{16}$ alone.
+
+\section{Venn diagrams of squares without symmetry}\label{sec:nonsym}
+
+\subsection{Five congruent squares}
+
+Let $J$ be the rotation by $90^\circ$ about the origin. For $i=0,\dots,4$ let $Q_i$ be the square with centre $z_i$ and vertices $z_i\pm w_i$, $z_i\pm Jw_i$, where
+\[
+w_i=\frac{141}{200}\Bigl(\frac{1-t_i^2}{1+t_i^2},\ \frac{2t_i}{1+t_i^2}\Bigr)
+\]
+and $z_i,t_i$ are given in Table~\ref{tab:cong}. All vertices are rational, and every square has side $\frac{141}{200}\sqrt2=0.99702\ldots$, with squared side $\frac{19881}{20000}$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cccccc}
+$i$&0&1&2&3&4\\\hline
+$200\,z_i$&$(-149,22)$&$(-108,89)$&$(-48,109)$&$(-136,49)$&$(-83,-100)$\\
+$t_i$&$\frac{1417}{50}$&$-\frac{106}{25}$&$-\frac{107}{100}$&$\frac{133}{200}$&$\frac{13}{25}$
+\end{tabular}
+\caption{Centres $z_i$ and parameters $t_i$ of the five congruent squares of Theorem~\ref{thm:D}.}\label{tab:cong}
+\end{table}
+
+\begin{proposition}\label{prop:cong}
+The boundaries of $Q_0,\dots,Q_4$ form a simple Venn diagram. They have $30$ common points, all transversal crossings of two sides in their relative interiors; the numbers of crossings of the pairs $01,02,03,04,12,13,14,23,24,34$ are $4,2,6,2,2,4,2,4,2,2$. The union of the boundaries is connected, there are $32$ faces, and they carry the $32$ labels, one each. No two of the squares are parallel.
+\end{proposition}
+
+The proof is an exact computation with rational numbers (Section~\ref{sec:comp}). By Remark~\ref{rem:count} the face count follows from the $30$ crossings and the connectedness, and the Venn property then amounts to one point of each label, which can be checked by $32$ exact point-in-square tests. The faces are of very different sizes (Figure~\ref{fig:cong}): the smallest has area $2.6\cdot10^{-4}$. For each of the faces with labels $00111$, $01101$, $01111$ and $11000$, the point of the face farthest from the boundaries that our search found lies at distance between $1.6\cdot10^{-3}$ and $2.0\cdot10^{-3}$ from them, about $0.2$ percent of the side.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=4.2]
+\draw[c0] (-1.448247,0.159691) -- (-0.794691,-0.593247) -- (-0.041753,0.060309) -- (-0.695309,0.813247) -- cycle;
+\draw[c1] (-1.170702,0.129976) -- (-0.224976,-0.185702) -- (0.090702,0.760024) -- (-0.855024,1.075702) -- cycle;
+\draw[c2] (-0.287627,-0.158389) -- (0.463389,0.497373) -- (-0.192373,1.248389) -- (-0.943389,0.592627) -- cycle;
+\draw[c3] (-0.407344,0.895141) -- (-1.330141,0.517656) -- (-0.952656,-0.405141) -- (-0.029859,-0.027656) -- cycle;
+\draw[c4] (-0.010113,0.077141) -- (-0.992141,-0.095113) -- (-0.819887,-1.077141) -- (0.162141,-0.904887) -- cycle;
+\foreach \cx/\cy/\h/\nm/\dx/\dy in {-0.300/-0.150/0.025/A/-0.03/-0.07, -0.205/-0.085/0.03/B/0.0/0.065, -0.065/0.08/0.035/C/0.075/0.0, -0.755/0.758/0.02/D/-0.06/0.0} {
+  \draw[gray] (\cx-\h,\cy-\h) rectangle (\cx+\h,\cy+\h);
+  \node[gray,font=\scriptsize] at (\cx+\dx,\cy+\dy) {\nm};
+}
+\node[c0] at (-1.25,-0.2) {\small $Q_0$};
+\node[c1] at (-0.25,1.0) {\small $Q_1$};
+\node[c2] at (0.25,0.75) {\small $Q_2$};
+\node[c3] at (-1.25,0.75) {\small $Q_3$};
+\node[c4] at (-0.2,-0.95) {\small $Q_4$};
+\end{tikzpicture}
+\caption{The simple Venn diagram of five congruent squares of Proposition~\ref{prop:cong}. The boxes A, B, C, D contain small faces; they are magnified in Figure~\ref{fig:zoom}.}\label{fig:cong}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\newcommand{\lab}[3]{\fill (#1,#2) circle (0.0004); \node[font=\tiny,anchor=west,inner sep=1.5pt] at (#1,#2) {#3};}
+\newcommand{\labr}[3]{\fill (#1,#2) circle (0.0004); \node[font=\tiny,anchor=south east,inner sep=1.5pt] at (#1,#2) {#3};}
+\newcommand{\fivesq}{%
+\draw[c0] (-1.448247,0.159691) -- (-0.794691,-0.593247) -- (-0.041753,0.060309) -- (-0.695309,0.813247) -- cycle;
+\draw[c1] (-1.170702,0.129976) -- (-0.224976,-0.185702) -- (0.090702,0.760024) -- (-0.855024,1.075702) -- cycle;
+\draw[c2] (-0.287627,-0.158389) -- (0.463389,0.497373) -- (-0.192373,1.248389) -- (-0.943389,0.592627) -- cycle;
+\draw[c3] (-0.407344,0.895141) -- (-1.330141,0.517656) -- (-0.952656,-0.405141) -- (-0.029859,-0.027656) -- cycle;
+\draw[c4] (-0.010113,0.077141) -- (-0.992141,-0.095113) -- (-0.819887,-1.077141) -- (0.162141,-0.904887) -- cycle;}
+\begin{tabular}{cc}
+\begin{tikzpicture}[scale=68.00]
+\clip (-0.325,-0.175) rectangle (-0.275,-0.125);
+\fivesq
+\lab{-0.287427}{-0.155573}{01101}
+\lab{-0.306263}{-0.149756}{11001}
+\lab{-0.289404}{-0.143185}{11101}
+\draw[gray] (-0.325,-0.175) rectangle (-0.275,-0.125);
+\end{tikzpicture}
+&
+\begin{tikzpicture}[scale=56.67]
+\clip (-0.235,-0.115) rectangle (-0.175,-0.055);
+\fivesq
+\labr{-0.182482}{-0.064210}{00111}
+\lab{-0.199882}{-0.090282}{01011}
+\lab{-0.224259}{-0.100580}{01111}
+\draw[gray] (-0.235,-0.115) rectangle (-0.175,-0.055);
+\end{tikzpicture}
+\\ A & B\\[4pt]
+\begin{tikzpicture}[scale=48.57]
+\clip (-0.100,0.045) rectangle (-0.030,0.115);
+\fivesq
+\labr{-0.039210}{0.066180}{00101}
+\lab{-0.064059}{0.075003}{10100}
+\lab{-0.055943}{0.059941}{10101}
+\draw[gray] (-0.100,0.045) rectangle (-0.030,0.115);
+\end{tikzpicture}
+&
+\begin{tikzpicture}[scale=85.00]
+\clip (-0.775,0.738) rectangle (-0.735,0.778);
+\fivesq
+\lab{-0.760483}{0.754507}{11000}
+\draw[gray] (-0.775,0.738) rectangle (-0.735,0.778);
+\end{tikzpicture}
+\\ C & D
+\end{tabular}
+\caption{The boxes A, B, C, D of Figure~\ref{fig:cong}, magnified; they are squares of side $0.05$, $0.06$, $0.07$ and $0.04$, while the squares $Q_i$ have side $0.997$. A dot with a label $b_0b_1b_2b_3b_4$ marks a point of the face with that label, $b_i=1$ meaning inside $Q_i$; each labelled face has area less than $7\cdot10^{-4}$.}\label{fig:zoom}
+\end{figure}
+
+The second statement of Theorem~\ref{thm:D} is shown by the five squares with the vertices of Table~\ref{tab:int} (Figure~\ref{fig:int}). Their squared sides are $60840$, $129850$, $107242$, $23602$ and $47624$, and no two of them are parallel. Their boundaries have $30$ common points, all transversal crossings, and form a simple Venn diagram, again checked in exact arithmetic.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cl}
+$i$& vertices of $Q'_i$\\\hline
+0&$(130,-50)$, $(-32,136)$, $(-218,-26)$, $(-56,-212)$\\
+1&$(-238,83)$, $(-287,-274)$, $(70,-323)$, $(119,34)$\\
+2&$(-6,212)$, $(-307,83)$, $(-178,-218)$, $(123,-89)$\\
+3&$(-13,-157)$, $(128,-96)$, $(67,45)$, $(-74,-16)$\\
+4&$(15,-51)$, $(233,-61)$, $(243,157)$, $(25,167)$
+\end{tabular}
+\caption{Five squares with integer vertices whose boundaries form a simple Venn diagram.}\label{tab:int}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.012]
+\draw[c0] (130,-50) -- (-32,136) -- (-218,-26) -- (-56,-212) -- cycle;
+\draw[c1] (-238,83) -- (-287,-274) -- (70,-323) -- (119,34) -- cycle;
+\draw[c2] (-6,212) -- (-307,83) -- (-178,-218) -- (123,-89) -- cycle;
+\draw[c3] (-13,-157) -- (128,-96) -- (67,45) -- (-74,-16) -- cycle;
+\draw[c4] (15,-51) -- (233,-61) -- (243,157) -- (25,167) -- cycle;
+\node[c0] at (-56,-240) {\small $Q'_0$};
+\node[c1] at (-300,-300) {\small $Q'_1$};
+\node[c2] at (-120,200) {\small $Q'_2$};
+\node[c3] at (110,-140) {\small $Q'_3$};
+\node[c4] at (270,170) {\small $Q'_4$};
+\end{tikzpicture}
+\caption{The simple Venn diagram of the five squares of Table~\ref{tab:int}.}\label{fig:int}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}]
+Proposition~\ref{prop:cong} and the squares of Table~\ref{tab:int}.
+\end{proof}
+
+\subsection{Parallel squares}
+
+\begin{lemma}\label{lem:twosq}
+Let $A=I_A\times J_A$ and $B=I_B\times J_B$ be axis-parallel closed squares such that the four end points of $I_A$ and $I_B$ are distinct and the four end points of $J_A$ and $J_B$ are distinct. Then $\partial A$ and $\partial B$ meet in at most two points, and each of them is a transversal crossing of a horizontal side of one square with a vertical side of the other, in their relative interiors.
+\end{lemma}
+
+\begin{proof}
+Horizontal sides of $A$ and $B$ lie on distinct horizontal lines, and vertical sides on distinct vertical lines. A horizontal side $I_A\times\{y\}$ of $A$, with $y$ an end point of $J_A$, meets a vertical side $\{x\}\times J_B$ of $B$, with $x$ an end point of $I_B$, if and only if $x\in I_A$ and $y\in J_B$, and by the assumptions then $x$ is interior to $I_A$ and $y$ interior to $J_B$, so the meeting point is a crossing in the relative interiors. Let $k_1$ be the number of end points of $J_A$ inside $J_B$, $k_2$ the number of end points of $I_B$ inside $I_A$, $k_3$ the number of end points of $J_B$ inside $J_A$, and $k_4$ the number of end points of $I_A$ inside $I_B$. The number of common points is $k_1k_2+k_3k_4$.
+
+For two closed intervals $K,K'$ with four distinct end points, the pair (number of end points of $K$ inside $K'$, number of end points of $K'$ inside $K$) is $(0,0)$, $(1,1)$, $(2,0)$ or $(0,2)$, and $(2,0)$ requires $K\subset K'$, so $K$ shorter than $K'$. Suppose first that $A$ has the larger side. Then neither $J_A$ nor $I_A$ lies in $J_B$ or $I_B$, so $k_1,k_4\le1$. If $k_2=2$, then $(k_4,k_2)=(0,2)$ and the count is $2k_1\le2$. If $k_3=2$, then $(k_1,k_3)=(0,2)$ and the count is $2k_4\le2$. Otherwise $k_2,k_3\le1$ and the count is at most $k_1+k_4\le2$. The case in which $B$ has the larger side is symmetric. If the sides are equal, no interval contains the other, all four numbers are at most $1$, $(k_1,k_3)$ and $(k_4,k_2)$ are each $(0,0)$ or $(1,1)$, and the count $k_1k_2+k_3k_4$ is at most $2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:E}]
+Suppose that $H_1,\dots,H_4$ are pairwise parallel; after a rotation they are axis-parallel, $H_i=\{p:\|p-z_i\|_\infty\le r_i\}$. The hypothesis, applied to the sets $S$ and restricted to the indices $1,\dots,4$, gives for each $W\subseteq\{1,2,3,4\}$ a point $x_W$ with $\|x_W-z_i\|_\infty<r_i$ for $i\in W$ and $\|x_W-z_i\|_\infty>r_i$ for $i\in\{1,2,3,4\}\setminus W$. Let $\eta>0$ be smaller than all the numbers $\bigl|\|x_W-z_i\|_\infty-r_i\bigr|$. If each $z_i$ is moved by less than $\eta/2$ in the maximum norm and each $r_i$ is changed by less than $\eta/2$, every $x_W$ keeps its label. Choose such a change for which the eight numbers $z_{i,1}\pm r_i$ are distinct and the eight numbers $z_{i,2}\pm r_i$ are distinct.
+
+By Lemma~\ref{lem:twosq} any two of the four boundaries meet in at most two points, all transversal crossings, and no point lies on three boundaries, since it would lie on two horizontal or on two vertical sides of different squares. Let $V$ be the number of crossings and $c$ the number of connected components of the union of the four boundaries, and let the components contain $m_1,\dots,m_c$ boundaries. Placing two extra vertices on every boundary without crossings, the union becomes a plane multigraph in which the crossings have degree $4$ and the extra vertices degree $2$, so it has $V+2c_0$ vertices and $2V+2c_0$ edges, $c_0$ being the number of boundaries without crossings. Euler's formula for a plane graph with $c$ components (vertices minus edges plus faces equals $1+c$) gives $F=V+1+c$ faces. Since two boundaries of one component cross at most twice and boundaries of different components do not meet, $V\le\sum_j m_j(m_j-1)$. With $f(m)=m^2-m+1$ we have $f(m+m')-f(m)-f(m')=2mm'-1>0$ for $m,m'\ge1$, so
+\[
+F\le1+\sum_{j=1}^c f(m_j)\le1+f(4)=14 .
+\]
+Each face has one label, but the points $x_W$ carry $16$ different labels. This contradiction proves the first statement. In a Venn diagram of five squares every set $\Omega_S$ is non-empty, so at most three squares have the same orientation, and at least two orientations occur.
+\end{proof}
+
+\subsection{Six squares}
+
+\begin{proposition}\label{prop:six}
+There are six squares $P_0,\dots,P_5$ with rational vertices whose boundaries form a Venn diagram. Their squared sides are
+\[
+\tfrac{614773}{50000},\quad \tfrac{830561}{125000},\quad \tfrac{3024153}{500000},\quad \tfrac{211909}{50000},\quad \tfrac{1361497}{100000},\quad \tfrac{2765657}{500000},
+\]
+and no two of them are parallel. The boundaries have $58$ common points. Of these, $54$ lie on exactly two of the curves, and each is a transversal crossing of two sides in their relative interiors. The other four lie on exactly three of the curves, namely on the boundaries of $P_0,P_1,P_2$, of $P_0,P_2,P_3$, of $P_1,P_2,P_5$ and of $P_1,P_3,P_5$; at each of them three sides, of three different directions, cross in their relative interiors. No vertex of a square lies on another boundary and no two sides overlap. The numbers of common points of the pairs $01,02,03,04,05,12,13,14,15,23,24,25,34,35,45$ are $4,4,4,4,2,8,6,4,8,6,4,2,2,4,4$, a point on three curves being counted for each of its three pairs. The union of the boundaries is connected, there are $64$ faces, and they carry the $64$ labels, one each.
+\end{proposition}
+
+The vertices are rational numbers with numerators and denominators of up to $144$ digits, and we do not print them. The supplementary material contains the coordinates, and Figure~\ref{fig:six} shows the diagram. The proof is an exact computation with rational numbers (Section~\ref{sec:comp}). The face count also follows from the incidences: in the plane graph $G$ formed by the six boundaries as in Section~\ref{sec:affine}, the $54$ points on two curves have degree $4$, the four points on three curves have degree $6$, and the $24$ vertices of the squares have degree $2$, so $G$ has $82$ vertices and $(4\cdot54+6\cdot4+2\cdot24)/2=144$ edges, and, being connected, $144-82+2=64$ faces. The sides of the squares lie between $2.05$ and $3.69$, and the smallest face, with label $110001$, has area $6.04\cdot10^{-6}$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.55]
+\draw[c0] (2.76305,-1.86404) -- (1.42705,1.37796) -- (-1.81495,0.04196) -- (-0.47895,-3.20004) -- cycle;
+\draw[c1] (0.84946,0.46963) -- (-1.70854,0.78763) -- (-2.02654,-1.77037) -- (0.53146,-2.08837) -- cycle;
+\draw[c2] (0.55157,0.93693) -- (-1.85743,0.44193) -- (-1.36243,-1.96707) -- (1.04657,-1.47207) -- cycle;
+\draw[c3] (1.07851,-0.28422) -- (-0.20949,1.32178) -- (-1.81549,0.03378) -- (-0.52749,-1.57222) -- cycle;
+\draw[c4] (1.98618,-1.74185) -- (-0.21282,1.22115) -- (-3.17582,-0.97785) -- (-0.97682,-3.94085) -- cycle;
+\draw[c5] (0.92199,-1.38792) -- (0.35699,0.89508) -- (-1.92601,0.33008) -- (-1.36101,-1.95292) -- cycle;
+\foreach \x/\y in {-1.01635/-1.89595, 0.16316/0.85712, -1.38650/-1.84994, 0.72000/-0.57174} \draw[black,line width=0.3pt] (\x,\y) circle (0.06);
+\node[c0,right] at (2.76,-1.86) {\small $P_0$};
+\node[c1,below] at (0.53,-2.09) {\small $P_1$};
+\node[c2,right] at (1.05,-1.50) {\small $P_2$};
+\node[c3,right] at (1.08,-0.26) {\small $P_3$};
+\node[c4,left] at (-3.18,-0.98) {\small $P_4$};
+\node[c5,above] at (0.42,0.93) {\small $P_5$};
+\end{tikzpicture}
+\caption{The Venn diagram of six squares of Proposition~\ref{prop:six}. The circles mark the four points that lie on three curves. Several faces are too small to be seen at this scale.}\label{fig:six}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:F}]
+Proposition~\ref{prop:six}.
+\end{proof}
+
+\begin{remark}\label{rem:sixsimple}
+No small change of the squares of Proposition~\ref{prop:six} turns its diagram into a simple Venn diagram. Its $54$ points on two curves are transversal crossings in the relative interiors of sides, no vertex lies on another boundary, and no two squares are parallel; these properties persist, and no new common points appear, when the six squares are moved or resized a little. At each of the four other points three sides cross pairwise transversally, and after a small change of the squares the three sides either still pass through one point or bound a small triangle. If they bound a triangle at $k$ of the four points, the graph $G$ has $82+2k$ vertices and $144+3k$ edges, so the family has $64+k$ faces, and by Lemma~\ref{lem:faces} it is a Venn diagram only if $k=0$. In a Venn diagram of squares every two boundaries meet: if two of them were disjoint, then, as in the proof of Lemma~\ref{lem:conn}, one square would lie in the interior of the other or the two interiors would be disjoint, and some $\Omega_S$ would be empty. So the union of the boundaries is connected. If moreover any two boundaries have only finitely many common points, then every point on exactly two boundaries has degree $4$ in $G$ and the count of Remark~\ref{rem:count} applies: a simple Venn diagram of six squares whose boundaries meet pairwise in finitely many points has $V+2=64$ faces, so exactly $62$ points lie on two of its curves. We do not know whether one exists.
+\end{remark}
+
+\section{The computations}\label{sec:comp}
+
+The coefficients of the functions $D_{ijm}$ lie in $\Q(s)$, and every number that occurs in the computations for Theorems~\ref{thm:A}--\ref{thm:C} is an element of this field. All these computations use exact arithmetic with certified floating-point sign tests: a sign is taken from a floating-point value only when a rigorous bound on the rounding error shows that it is correct, and is decided otherwise by an exact or a sufficiently precise evaluation. The computations for Theorems~\ref{thm:D} and~\ref{thm:F} use rational arithmetic only. The programs that carry them out accompany the paper.
+
+\paragraph{Theorem~\ref{thm:A}.} Three programs, written independently of each other, decide the configurations of squares.
+\begin{enumerate}
+\item The first works in the triangle $\bar T$ (Section~\ref{sec:squares}) and represents $\Q(s)$ as $\Q(\sqrt5)(s)$ with $s^2=(5+\sqrt5)/8$. It decides every sign exactly, without floating point: the sign of $u+vs$ with $u,v\in\Q(\sqrt5)$ by comparing $u^2$ with $v^2s^2$, and the sign of $x+y\sqrt5$ with $x,y\in\Q$ by comparing $x^2$ with $5y^2$. It enumerates the pieces as in the proof of Theorem~\ref{thm:A}, finds an exact interior point of each, and evaluates the Venn property twice: once from the sign vector, following the proof of Proposition~\ref{prop:sign}, and once from the exact coordinates of the five squares at the interior point, by intersecting their sides directly. The two evaluations agree on the numbers of vertices, edges and faces of the diagram and on the multiset of face labels for all $1384$ cells in $T$. The same program run on the quadrant $0\le X,Y\le\frac12$ gives the counts $672$, $1416$, $745$ and no Venn diagram.
+\item The second is the certificate program described below for Theorems~\ref{thm:B} and~\ref{thm:C}; in the plane $a=1$ it obtains the same counts $672$, $1416$, $745$ in the quadrant and no Venn diagram.
+\item The third uses the position of the centre of rotation in the frame of the first square as its parameter, ranges over the whole plane, and represents elements of $\Q(s)$ by rational coordinates in the basis $1,s,s^2,s^3$ with $s^4=\frac54s^2-\frac5{16}$. It tests vanishing exactly; the sign of a non-zero number is taken from a floating-point value with a rigorous error bound, and when the bound does not decide it, from an evaluation with more bits. Its counts are those reported after the proof of Theorem~\ref{thm:A}.
+\end{enumerate}
+
+\paragraph{Theorems~\ref{thm:B} and~\ref{thm:C}.} The certificate program represents $\Q(s)$ through the algebraic integer $\beta=2s$, which satisfies $\beta^4=5\beta^2-5$; after multiplication by $8$ all coefficients of the walls lie in $\Z[\beta]$. Points are stored in homogeneous coordinates in $\Z[\beta]$, and all integer operations are checked for overflow, so vanishing is tested exactly. The sign of a non-zero $\xi=\sum_iq_i\beta^i\in\Z[\beta]$ is accepted from its floating-point value $v$ when $|v|$ exceeds $10^{-14}\sum_i|q_i\beta^i|$, which exceeds the rounding error; otherwise it is decided by an evaluation with $600$ bits, which suffices because a non-zero element of $\Z[\beta]$ has absolute value at least $M^{-3}$ when $M$ bounds the absolute values of its four conjugates. The program
+\begin{enumerate}
+\item computes the common point of every three of the $164$ planes (the $160$ walls, two of which are $X=\frac a2$ and $Y=\frac12$, and the planes $X=0$, $Y=0$, $a=1$, $a=16$) and keeps those in $\Delta_{16}$, merged by sign vector;
+\item sorts the vertices along each line of intersection of two planes and takes the open segments between consecutive vertices as the edges, checking that no plane takes opposite strict signs at the two ends of a segment;
+\item obtains every two-dimensional cell in a plane $P$ from an edge on its boundary as the half-plane of $P$ on one side of the edge, and every three-dimensional cell from a two-dimensional cell on its boundary as one of its two sides; the sign vectors follow from that of the edge and the signs of constant scalar products;
+\item decides the Venn property of every cell from its sign vector, following the proof of Proposition~\ref{prop:sign}.
+\end{enumerate}
+Every edge lies between two consecutive vertices on its line, every two-dimensional cell has an edge on its boundary, and every three-dimensional cell has a two-dimensional cell on its boundary, so the enumeration is complete. As checks on the counts, the alternating sum over all cells equals $1$, the cells contained in each of the $90$ planes that meet $\Delta_{16}$ have alternating sum $1$, and the planes vanishing on each cell have rank equal to its codimension; a missing cell would break these identities unless missing cells cancelled in every plane at once. The decision from the sign vector agrees with a separate exact program that builds the five rectangles from coordinates in $\Q(s)$ at all vertices and edge midpoints of the plane $a=1$, on all cells of the line $L_{\cF}$, and on several hundred further cells chosen at random.
+
+For Proposition~\ref{prop:Fvenn}, a separate program restricts all $960$ functions $D_{ijm}$ to $L_{\cF}$ and finds and sorts their zeros in $\Q(s)$, with exact zero tests and signs certified by interval evaluation. It decides the configurations at the test points by constructing the rectangles from exact coordinates.
+
+The second, independent decision of the planes $a=\mathrm{const}$ described after the proof of Theorem~\ref{thm:C} is made by the third program for Theorem~\ref{thm:A}. It computes the critical values of $a$ exactly, after a floating-point filter of the triples of lines that has no error bound; with the filter switched off it finds the same critical values. In each plane it checks the number of faces of the line arrangement against the formula of Section~\ref{sec:squares}.
+
+\paragraph{Theorem~\ref{thm:D}.} Two programs, written independently of each other, check each diagram in rational arithmetic. The first computes all intersections of sides, builds the plane graph, traces its faces, and labels every face from each of its boundary edges, requiring the labels to agree and $32$ faces with $32$ distinct labels. The second checks that the quadrilaterals are squares, with the stated side lengths, and that no two are parallel; it intersects all pairs of sides exactly, checks that no vertex of a square lies on another boundary and no point on three boundaries, builds the plane graph and traces its faces, labels each face by exact point-in-square tests at points of its boundary edges, requires every edge of a face to give the same label, and finds $30$ crossings, one connected component, $32$ faces and $32$ distinct labels.
+
+\paragraph{Theorem~\ref{thm:F}.} Two programs, written independently of each other, check the six squares of Proposition~\ref{prop:six} in rational arithmetic. The first is the first program for Theorem~\ref{thm:D}, which does not assume that the diagram is simple: it requires $64$ faces with $64$ distinct labels and reports $54$ points on two curves and four on three. The second checks that the six quadrilaterals are squares and that no two are parallel; it intersects all pairs of sides exactly, rejects overlapping sides, records for every common point the curves through it and whether it is a vertex of a square, checks that around each common point the sides through it alternate, so that all crossings are transversal (for the points on three curves in a companion script), builds the plane graph and traces its faces, checks that the graph is connected and satisfies Euler's formula, and labels every face twice, from each of its boundary edges and from an exact interior point, requiring the labels to agree. It finds the incidences of Proposition~\ref{prop:six}, $82$ vertices, $144$ edges, $64$ faces and $64$ distinct labels. A region made of two pieces that touch only at a point would appear as two faces in either program.
+
+\paragraph{Formalization.} Some hand-proved steps are also formalized in Lean~4 \cite{Lean} with Mathlib \cite{Mathlib}: the constants $s$, $\gamma$ and $a_0$ with Proposition~\ref{prop:F}(c) and the fact that $a_0$ is the smallest positive root of $80x^4-200x^2+121$, the counting in Lemma~\ref{lem:twosq} and in the proof of Theorem~\ref{thm:E} (with the geometric steps as hypotheses), the squares, crossings and labels of the two diagrams of Theorem~\ref{thm:D} and of the six squares of Theorem~\ref{thm:F}, including the $54$ points on two and the four points on three curves of Proposition~\ref{prop:six}, the connectedness of the union of the boundaries of each of the three diagrams, and the group-theoretic step of Lemma~\ref{lem:sym}. The count of faces is formalized with the plane graph and Euler's formula as hypotheses, so the Venn property itself, that is, the connectedness of the regions, is not formalized; neither are Theorems~\ref{thm:A}--\ref{thm:C}.
+
+\section{Open questions}\label{sec:open}
+
+\begin{enumerate}
+\item Is there a simple Venn diagram of six squares? Is there a Venn diagram of six congruent squares, or of seven squares? The six squares of Theorem~\ref{thm:F} have six different sizes, and their diagram is not simple (Remark~\ref{rem:sixsimple}). Six congruent squares form an independent family \cite{Se26}, and six rectangles form a simple Venn diagram according to \cite{Se26b}. By the bound of \cite{CRW07}, a simple Venn diagram of $n$ convex quadrilaterals needs $(2^n-2-n)/(n(n-2))\le4$, that is, $n\le7$.
+\item What is the least number of orientations of the squares in a Venn diagram of five squares? By Theorem~\ref{thm:E} it is at least two, and the diagrams of Theorem~\ref{thm:D} use five.
+\item Call a polygon $P$ a \emph{prototype} of a symmetric Venn diagram if the curves of the diagram are congruent copies of the boundary of $P$. Let $P$ be a convex polygon and $n$ a prime such that, under the rotation by $2\pi/n$, edges of different copies of $P$ are never parallel. Then Lemmas~\ref{lem:lambda} and~\ref{lem:conn} and Proposition~\ref{prop:sign} carry over, and whether $n$ copies of $P$ rotated about a common point form a Venn diagram is decided on the cells of an arrangement of lines in the plane of positions; with an analogue of Lemma~\ref{lem:sym}, this decides whether $P$ is a prototype of a symmetric Venn diagram with $n$ curves. Carroll, Ruskey and Weston give a simple symmetric Venn diagram of seven congruent quadrilaterals \cite[Section~4]{CRW07}. Which convex polygons are prototypes of symmetric Venn diagrams with seven curves? We do not know the answer for rectangles.
+\item Which triangles, which parallelograms and which other polygons with prescribed angles are prototypes of symmetric Venn diagrams with five curves? With the angles fixed and the side lengths free, the offsets of the edge lines are still affine in the parameters, and the question becomes one about an arrangement of hyperplanes. The equilateral triangle is one \cite{Gr84}, as quoted in \cite{Gr92b}.
+\end{enumerate}
+
+\section*{Acknowledgements}
+Bal\'azs Pej\'o was supported by the J\'anos Bolyai Research Scholarship of the Hungarian Academy of Sciences (BO/00148/26).
+
+\section*{Declaration of generative AI use}
+Bal\'azs Pej\'o, working with Claude Opus, found the results of this paper. Claude Opus wrote the arguments, the programs and the text, and Claude Fable and Claude Mythos checked them. The author takes full responsibility for the content of the published article.
+
+\section*{Data availability statement}
+The supplementary material contains the programs and data described in Section~\ref{sec:comp}: the three programs that decide the configurations of five squares, the certificate program for the arrangement of walls in $\Delta_{16}$ with its list of cells and the separate exact checker used to validate it, the program for the family $\cF(a)$, the program for the planes $a=\mathrm{const}$ with its critical values, the coordinates of the diagrams of Theorem~\ref{thm:D} with the two programs that check them, the coordinates of the six squares of Theorem~\ref{thm:F} with the second program that checks them, its companion script and a perturbed control, the scripts that produce the data of Figures~\ref{fig:arr} and~\ref{fig:zoom}, and a Lean~4 formalization of Proposition~\ref{prop:F}(c), the counting in Lemma~\ref{lem:twosq} and Theorem~\ref{thm:E}, the diagrams of Theorems~\ref{thm:D} and~\ref{thm:F} and the group-theoretic step of Lemma~\ref{lem:sym}.
+
+{\small\begin{thebibliography}{99}
+\bibitem{CRW07} J. Carroll, F. Ruskey and M. Weston, Which $n$-Venn diagrams can be drawn with convex $k$-gons?, \emph{Discrete Comput. Geom.} \textbf{37}(4) (2007), 619--628. doi:10.1007/s00454-007-1311-1. arXiv:cs/0512001.
+\bibitem{GKS04} J. Griggs, C. E. Killian and C. D. Savage, Venn diagrams and symmetric chain decompositions in the Boolean lattice, \emph{Electron. J. Combin.} \textbf{11}(1) (2004), Paper R2. doi:10.37236/1755.
+\bibitem{Gr75} B. Gr\"unbaum, Venn diagrams and independent families of sets, \emph{Math. Mag.} \textbf{48}(1) (1975), 12--23. doi:10.1080/0025570X.1975.11976431.
+\bibitem{Gr84} B. Gr\"unbaum, On Venn diagrams and the counting of regions, \emph{College Math. J.} \textbf{15}(5) (1984), 433--435. doi:10.2307/2686559.
+\bibitem{Gr92a} B. Gr\"unbaum, Venn diagrams I, \emph{Geombinatorics} \textbf{1}(4) (1992), 5--12. \url{http://faculty.washington.edu/moishe/branko/BG184.Venn%20diagrams.1.pdf}.
+\bibitem{Gr92b} B. Gr\"unbaum, Venn diagrams II, \emph{Geombinatorics} \textbf{2}(2) (1992), 25--32. \url{http://faculty.washington.edu/moishe/branko/BG188.Venn%20diagrams%20II.pdf}.
+\bibitem{Gr99} B. Gr\"unbaum, The search for symmetric Venn diagrams, \emph{Geombinatorics} \textbf{8}(4) (1999), 104--109. \url{http://faculty.washington.edu/moishe/branko/BG228.SymmetricVenn.diagrams.pdf}.
+\bibitem{He63} D. W. Henderson, Venn diagrams for more than four classes, \emph{Amer. Math. Monthly} \textbf{70}(4) (1963), 424--426. doi:10.2307/2311865.
+\bibitem{Lean} L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language, in: \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science (LNAI) 12699, Springer, 2021, 625--635. doi:10.1007/978-3-030-79876-5\_37.
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381. doi:10.1145/3372885.3373824.
+\bibitem{MT01} B. Mohar and C. Thomassen, \emph{Graphs on Surfaces}, Johns Hopkins Studies in the Mathematical Sciences, Johns Hopkins University Press, Baltimore, 2001.
+\bibitem{RW05} F. Ruskey and M. Weston, A survey of Venn diagrams, \emph{Electron. J. Combin.}, Dynamic Survey DS5, edition of June 18, 2005. \url{https://www.combinatorics.org/files/Surveys/ds5/VennEJC.html}.
+\bibitem{Se26} J. Seamons, A Venn diagram of six equilateral triangles, unrefereed preprint, version 1, Zenodo, 10 October 2026, \url{https://doi.org/10.5281/zenodo.23288108}.
+\bibitem{Se26b} J. Seamons, A Venn diagram of six rectangles, unrefereed preprint, version 1, Zenodo, 19 October 2026, \url{https://doi.org/10.5281/zenodo.23461902}.
+\end{thebibliography}}
+
+\end{document}
